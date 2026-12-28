@@ -193,7 +193,7 @@ Arrival and registration: ${event.arrival}
 Event: ${event.program.join("; ")}
 Ticket price: ${event.ticket}
 
-Accommodation at the venue: ${RESORT_EMAILS.join(", ")}. The price list is attached.
+Accommodation at the venue: ${RESORT_EMAILS.join(", ")}.
 
 See you at the event!`,
       html: layout(language, {
@@ -221,7 +221,7 @@ See you at the event!`,
           ]) +
           heading("Accommodation") +
           paragraph(
-            "If you need accommodation, you can book at the resort located at the event venue itself. The price list is attached to this email."
+            "If you need accommodation, you can book at the resort located at the event venue itself."
           ) +
           paragraph(`For reservations, please contact:<br>${resortLinks}`),
       }),
@@ -238,7 +238,7 @@ Dolazak i prijava učesnika: ${event.arrival}
 Trajanje događaja: ${event.program.join("; ")}
 Cena ulaznice: ${event.ticket}
 
-Smeštaj na lokaciji skupa: ${RESORT_EMAILS.join(", ")}. Cenovnik je u prilogu.
+Smeštaj na lokaciji skupa: ${RESORT_EMAILS.join(", ")}.
 
 Vidimo se na skupu!`,
     html: layout(language, {
@@ -266,7 +266,7 @@ Vidimo se na skupu!`,
         ]) +
         heading("Smeštaj") +
         paragraph(
-          "Ako vam je potreban smeštaj, možete rezervisati resort koji se nalazi na samoj lokaciji skupa. Cenovnik je priložen ovom emailu."
+          "Ako vam je potreban smeštaj, možete rezervisati resort koji se nalazi na samoj lokaciji skupa."
         ) +
         paragraph(`Za rezervacije kontaktirajte:<br>${resortLinks}`),
     }),

@@ -138,7 +138,8 @@ export function RegistrationForm() {
     if (!state.ok && state.message) {
       setIsSubmitting(false);
     }
-  }, [state.ok, state.message]);
+    // Ceo `state`, da bi se forma otključala i kad se ista greška ponovi
+  }, [state]);
 
   const syncInputFiles = React.useCallback((files: File[]) => {
     const input = fileInputRef.current;
@@ -166,10 +167,8 @@ export function RegistrationForm() {
     });
     syncInputFiles([]);
     if (fileInputRef.current) fileInputRef.current.value = "";
-
-    const t = window.setTimeout(() => setShowSuccess(false), 2500);
-    return () => window.clearTimeout(t);
-  }, [state.ok, syncInputFiles]);
+    // Ceo `state`, da bi radila i druga prijava sa iste stranice
+  }, [state, syncInputFiles]);
 
   const buildId = (file: File) => `${file.name}-${file.size}-${file.lastModified}`;
   const dedupeKey = (file: File) => `${file.name}-${file.lastModified}`;
@@ -397,16 +396,26 @@ export function RegistrationForm() {
       <input type="hidden" name="language" value={language} />
 
       {showSuccess ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-6">
-          <div className="glass-panel w-full max-w-md rounded-3xl p-6 text-center">
-            <p className="text-lg font-medium text-slate-900 dark:text-white">
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="success-title"
+          aria-describedby="success-message"
+          className="fixed inset-0 z-[60] m-0! grid place-items-center bg-black/60 p-6"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setShowSuccess(false);
+          }}
+        >
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 text-center dark:bg-neutral-900">
+            <p id="success-title" className="text-lg font-medium text-slate-900 dark:text-white">
               {t("event.form.success.title", language)}
             </p>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            <p id="success-message" className="mt-2 text-base text-slate-600 dark:text-slate-300">
               {t("event.form.success.message", language)}
             </p>
             <button
               type="button"
+              autoFocus
               className="button-primary mt-4 w-full"
               onClick={() => setShowSuccess(false)}
             >

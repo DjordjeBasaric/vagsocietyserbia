@@ -4,6 +4,7 @@
 
 import * as React from "react";
 import { useFormStatus } from "react-dom";
+import { FiCamera, FiX } from "react-icons/fi";
 import {
   submitEventRegistration,
   type RegistrationActionState,
@@ -28,7 +29,7 @@ function SubmitButton({ disabled }: { disabled: boolean }) {
   return (
     <button
       type="submit"
-      className="button-primary disabled:cursor-not-allowed disabled:opacity-60"
+      className="button-primary min-h-14 w-full disabled:pointer-events-none disabled:opacity-40 sm:w-auto sm:px-10"
       disabled={pending || disabled}
     >
       {pending ? t("event.form.submitting", language) : t("event.form.submit", language)}
@@ -36,52 +37,66 @@ function SubmitButton({ disabled }: { disabled: boolean }) {
   );
 }
 
-function FloatingField({
-  id,
-  label,
+const labelClass = "mb-2 block text-sm font-medium text-slate-900 dark:text-white";
+const inputClass =
+  "block w-full rounded-xl border border-transparent bg-neutral-100 px-4 text-base text-slate-900 transition focus:border-black focus:bg-white focus:outline-none disabled:opacity-60 dark:bg-neutral-900 dark:text-white dark:focus:border-white dark:focus:bg-black";
+
+function Field({
   name,
+  label,
   type = "text",
+  autoComplete,
   disabled,
-  required = true,
   value,
   onChange,
 }: {
-  id: string;
-  label: string;
   name: string;
+  label: string;
   type?: string;
+  autoComplete?: string;
   disabled?: boolean;
-  required?: boolean;
-  value?: string;
-  onChange?: (nextValue: string) => void;
+  value: string;
+  onChange: (nextValue: string) => void;
 }) {
-  const hasValue = value && value.trim().length > 0;
-  
   return (
-    <div className="relative">
+    <div>
+      <label htmlFor={name} className={labelClass}>
+        {label}
+        <span className="text-red-600 dark:text-red-400"> *</span>
+      </label>
       <input
-        id={id}
+        id={name}
         name={name}
         type={type}
-        className="field peer"
-        placeholder=" "
-        required={required}
+        autoComplete={autoComplete}
+        className={`${inputClass} h-13`}
+        required
         disabled={disabled}
         value={value}
-        onChange={(event) => onChange?.(event.target.value)}
+        onChange={(event) => onChange(event.target.value)}
       />
-      <label
-        htmlFor={id}
-        className={`pointer-events-none absolute left-4 bg-white dark:bg-black px-1 text-sm text-slate-400 dark:text-slate-500 transition-all ${
-          hasValue
-            ? "-top-2 text-xs text-slate-500 dark:text-slate-400"
-            : "top-3 text-base peer-focus:-top-2 peer-focus:text-xs peer-focus:text-slate-500 dark:peer-focus:text-slate-400"
-        }`}
-      >
-        <span>{label}</span>
-        {required ? <span className="text-red-500"> *</span> : null}
-      </label>
     </div>
+  );
+}
+
+function FormStep({
+  step,
+  title,
+  children,
+}: {
+  step: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <fieldset className="border-t border-black/10 pt-8 dark:border-white/15">
+      <legend className="sr-only">{title}</legend>
+      <div aria-hidden className="mb-6 flex items-baseline justify-between gap-4">
+        <p className="text-2xl font-semibold text-slate-900 dark:text-white">{title}</p>
+        <p className="shrink-0 text-sm text-slate-500 dark:text-slate-400">{step}</p>
+      </div>
+      {children}
+    </fieldset>
   );
 }
 
@@ -377,8 +392,7 @@ export function RegistrationForm() {
     <form
       action={formAction}
       onSubmit={handleSubmit}
-      encType="multipart/form-data"
-      className="mt-8 space-y-6"
+      className="space-y-12"
     >
       <input type="hidden" name="language" value={language} />
 
@@ -411,48 +425,46 @@ export function RegistrationForm() {
         </div>
       ) : null}
 
-      <div className="glass-panel rounded-3xl p-6">
-        <p className="text-sm text-slate-500 dark:text-slate-400">{t("event.form.step1", language)}</p>
-        <h3 className="mt-2 text-xl text-slate-900 dark:text-white">{t("event.form.step1Title", language)}</h3>
-        <div className="mt-4 grid gap-4">
-          <FloatingField
-            id="fullName"
-            name="fullName"
-            label={t("event.form.fields.fullName", language)}
-            disabled={isSubmitting}
-            value={formValues.fullName}
-            onChange={(fullName) => setFormValues((prev) => ({ ...prev, fullName }))}
-          />
-          <FloatingField
-            id="email"
-            name="email"
-            type="email"
-            label={t("event.form.fields.email", language)}
-            disabled={isSubmitting}
-            value={formValues.email}
-            onChange={(email) => setFormValues((prev) => ({ ...prev, email }))}
-          />
-          <FloatingField
-            id="phone"
-            name="phone"
-            type="tel"
-            label={t("event.form.fields.phone", language)}
-            disabled={isSubmitting}
-            value={formValues.phone}
-            onChange={(phone) => setFormValues((prev) => ({ ...prev, phone }))}
-          />
-          <div className="grid gap-4 md:grid-cols-2">
-            <FloatingField
-              id="country"
+      <FormStep step={t("event.form.step1", language)} title={t("event.form.step1Title", language)}>
+        <div className="grid gap-5">
+          <Field
+              name="fullName"
+              autoComplete="name"
+              label={t("event.form.fields.fullName", language)}
+              disabled={isSubmitting}
+              value={formValues.fullName}
+              onChange={(fullName) => setFormValues((prev) => ({ ...prev, fullName }))}
+            />
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field
+              name="email"
+              type="email"
+              autoComplete="email"
+              label={t("event.form.fields.email", language)}
+              disabled={isSubmitting}
+              value={formValues.email}
+              onChange={(email) => setFormValues((prev) => ({ ...prev, email }))}
+            />
+            <Field
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              label={t("event.form.fields.phone", language)}
+              disabled={isSubmitting}
+              value={formValues.phone}
+              onChange={(phone) => setFormValues((prev) => ({ ...prev, phone }))}
+            />
+            <Field
               name="country"
+              autoComplete="country-name"
               label={t("event.form.fields.country", language)}
               disabled={isSubmitting}
               value={formValues.country}
               onChange={(country) => setFormValues((prev) => ({ ...prev, country }))}
             />
-            <FloatingField
-              id="city"
+            <Field
               name="city"
+              autoComplete="address-level2"
               label={t("event.form.fields.city", language)}
               disabled={isSubmitting}
               value={formValues.city}
@@ -460,101 +472,67 @@ export function RegistrationForm() {
             />
           </div>
         </div>
-      </div>
+      </FormStep>
 
-      <div className="glass-panel rounded-3xl p-6">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          {t("event.form.step2", language)}
-        </p>
-        <h3 className="mt-2 text-xl text-slate-900 dark:text-white">
-          {t("event.form.step2Title", language)}
-        </h3>
-        <div className="mt-4 grid gap-4">
-          <FloatingField
-            id="carModel"
-            name="carModel"
-            label={t("event.form.fields.carModel", language)}
-            disabled={isSubmitting}
-            value={formValues.carModel}
-            onChange={(carModel) => setFormValues((prev) => ({ ...prev, carModel }))}
-          />
-          <div className="flex items-center justify-between rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-black px-4 py-3">
-            <p className="text-sm text-slate-900 dark:text-white">
+      <FormStep step={t("event.form.step2", language)} title={t("event.form.step2Title", language)}>
+        <div className="grid gap-5">
+            <Field
+              name="carModel"
+              autoComplete="off"
+              label={t("event.form.fields.carModel", language)}
+              disabled={isSubmitting}
+              value={formValues.carModel}
+              onChange={(carModel) => setFormValues((prev) => ({ ...prev, carModel }))}
+            />
+          <label className="flex min-h-13 cursor-pointer items-center justify-between gap-4 rounded-xl bg-neutral-100 px-4 dark:bg-neutral-900">
+            <span className="text-base text-slate-900 dark:text-white">
               {t("event.form.fields.trailer", language)}
-            </p>
-            <label className="relative inline-flex items-center">
-              <input
-                id="arrivingWithTrailer"
-                type="checkbox"
-                name="arrivingWithTrailer"
-                className="peer h-6 w-6 cursor-pointer appearance-none rounded-md border border-black/20 bg-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/25 dark:bg-black"
-                disabled={isSubmitting}
-              />
-              <svg
-                viewBox="0 0 24 24"
-                className="pointer-events-none absolute left-0 top-0 h-6 w-6 p-[3px] text-black opacity-0 transition-opacity peer-checked:opacity-100 dark:text-white"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden
-              >
-                <path d="M20 6L9 17l-5-5" />
-              </svg>
+            </span>
+            <input
+              id="arrivingWithTrailer"
+              type="checkbox"
+              name="arrivingWithTrailer"
+              className="h-6 w-6 shrink-0 cursor-pointer accent-black dark:accent-white"
+              disabled={isSubmitting}
+            />
+          </label>
+          <div>
+            <label htmlFor="additionalInfo" className={labelClass}>
+              {t("event.form.fields.additionalInfo", language)}
             </label>
-          </div>
-          <div className="relative">
             <textarea
               id="additionalInfo"
               name="additionalInfo"
-              className="textarea peer h-28"
-              placeholder=" "
+              className={`${inputClass} h-36 py-3`}
               disabled={isSubmitting}
               value={formValues.additionalInfo}
-              onChange={(event) => setFormValues((prev) => ({ ...prev, additionalInfo: event.target.value }))}
+              onChange={(event) =>
+                setFormValues((prev) => ({ ...prev, additionalInfo: event.target.value }))
+              }
             />
-            <label
-              htmlFor="additionalInfo"
-              className={`pointer-events-none absolute left-4 bg-white dark:bg-black px-1 text-sm text-slate-400 dark:text-slate-500 transition-all ${
-                formValues.additionalInfo && formValues.additionalInfo.trim().length > 0
-                  ? "-top-2 text-xs text-slate-500 dark:text-slate-400"
-                  : "top-3 text-base peer-focus:-top-2 peer-focus:text-xs peer-focus:text-slate-500 dark:peer-focus:text-slate-400"
-              }`}
-            >
-              {t("event.form.fields.additionalInfo", language)}
-            </label>
           </div>
         </div>
-      </div>
+      </FormStep>
 
-      <div className="glass-panel rounded-3xl p-6">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          {t("event.form.step3", language)}
-        </p>
-        <h3 className="mt-2 text-xl text-slate-900 dark:text-white">
-          {t("event.form.step3Title", language)}
-        </h3>
-        <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-3xl border border-dashed border-black/10 dark:border-white/10 bg-slate-50 dark:bg-slate-900 px-6 py-8 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-black/10 dark:border-white/10 bg-white dark:bg-black text-lg text-slate-600 dark:text-slate-300">
-            +
-          </div>
-          <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+      <FormStep step={t("event.form.step3", language)} title={t("event.form.step3Title", language)}>
+        <label className="flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-2xl bg-neutral-100 px-6 py-10 text-center transition hover:bg-neutral-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-black dark:bg-neutral-900 dark:hover:bg-neutral-800 dark:has-focus-visible:outline-white">
+          <FiCamera aria-hidden className="h-8 w-8 text-slate-900 dark:text-white" strokeWidth={1.5} />
+          <span className="mt-4 text-base font-medium text-slate-900 dark:text-white">
             {t("event.form.images.add", language)}
-          </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          </span>
+          <span className="mt-1 text-sm text-slate-600 dark:text-slate-300" aria-live="polite">
             {isCompressing
               ? t("event.form.images.compressing", language)
               : filesSelected.length
               ? `${filesSelected.length} / ${maxImages} ${t("event.form.images.selected", language)}`
               : t("event.form.images.formats", language, { min: minImages, max: maxImages })}
-          </p>
+          </span>
           <input
             type="file"
             name="carImages"
             accept="image/jpeg,image/jpg,image/png,image/heic,image/heif"
             multiple
-            className="hidden"
+            className="sr-only"
             disabled={isSubmitting || isCompressing}
             ref={fileInputRef}
             onChange={handleFilesChange}
@@ -574,12 +552,12 @@ export function RegistrationForm() {
             {t("event.form.images.required", language, { min: minImages, max: maxImages })}
           </p>
         ) : null}
-      </div>
+      </FormStep>
 
       {fileSizeError ? <p className="feedback">{fileSizeError}</p> : null}
       {state.message ? <p className="feedback">{state.message}</p> : null}
 
-      <div className="flex justify-center pb-20 md:pb-12">
+      <div>
         <SubmitButton
           disabled={
             isSubmitting ||
@@ -616,12 +594,12 @@ function ImagePreviewGrid({
         {previews.map((item) => (
           <div
             key={item.id}
-            className="relative overflow-hidden rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-black"
+            className="relative overflow-hidden rounded-xl"
           >
             <img
               src={item.url}
               alt=""
-              className="h-16 w-full object-cover"
+              className="aspect-square w-full object-cover"
             />
 
             {canRemove && !pending ? (
@@ -629,9 +607,9 @@ function ImagePreviewGrid({
                 type="button"
                 onClick={() => onRemove(item.id)}
                 aria-label={language === "sr" ? "Ukloni fotografiju" : "Remove photo"}
-                className="absolute right-1 top-1 rounded-full bg-black/70 px-2 py-1 text-[10px] font-medium text-white"
+                className="absolute right-1.5 top-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-black"
               >
-                {language === "sr" ? "Ukloni" : "Remove"}
+                <FiX aria-hidden className="h-4 w-4" />
               </button>
             ) : null}
 

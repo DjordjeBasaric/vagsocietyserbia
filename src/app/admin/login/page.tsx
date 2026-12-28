@@ -3,14 +3,17 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Container } from "@/components/Container";
+import Image from "next/image";
+import { ui } from "@/app/admin/ui";
 
 export default function AdminLoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") || "/admin";
+  const nextParam = searchParams.get("next") ?? "";
+  // Samo adrese unutar admina, da link ne može da odvede na tuđi sajt
+  const next = /^\/admin(?:[/?]|$)/.test(nextParam) ? nextParam : "/admin/events";
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,48 +30,34 @@ export default function AdminLoginPage() {
       redirect: false,
     });
 
-    if (result?.error) {
-      setError("Neispravni podaci. Pokušajte ponovo.");
-    } else {
-      router.push(next);
+    if (!result || result.error) {
+      setError("Email ili lozinka nisu ispravni.");
+      setLoading(false);
+      return;
     }
-    setLoading(false);
+    router.replace(next);
   }
 
   return (
-    <div className="min-h-screen bg-transparent text-slate-900">
-      <Container>
-        <div className="mx-auto flex min-h-screen max-w-lg flex-col justify-center">
-          <div className="glass-panel rounded-3xl p-8">
-            <p className="section-subtitle">Administratorski pristup</p>
-            <h1 className="section-title">VagSocietySerbia administracija</h1>
-            <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
-              <input
-                name="email"
-                type="email"
-                placeholder="Email adresa"
-                className="field"
-                required
-              />
-              <input
-                name="password"
-                type="password"
-                placeholder="Lozinka"
-                className="field"
-                required
-              />
-              {error ? <p className="feedback">{error}</p> : null}
-              <button
-                type="submit"
-                className="button-primary w-full disabled:opacity-50"
-                disabled={loading}
-              >
-                {loading ? "Prijavljivanje..." : "Prijavi se"}
-              </button>
-            </form>
+    <main className="force-light grid min-h-screen place-items-center bg-neutral-50 p-4 text-neutral-900">
+      <div className={`${ui.card} w-full max-w-sm p-6 md:p-8`}>
+        <Image src="/logo/vss_logo_black.png" alt="VagSocietySerbia" width={1500} height={407} sizes="150px" className="h-auto w-36" priority />
+        <h1 className="mt-6 text-2xl font-semibold">Prijava u administraciju</h1>
+        <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+          <div>
+            <label htmlFor="email" className={ui.label}>Email adresa</label>
+            <input id="email" name="email" type="email" autoComplete="username" autoFocus className={ui.input} required />
           </div>
-        </div>
-      </Container>
-    </div>
+          <div>
+            <label htmlFor="password" className={ui.label}>Lozinka</label>
+            <input id="password" name="password" type="password" autoComplete="current-password" className={ui.input} required />
+          </div>
+          {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
+          <button type="submit" className={`${ui.primary} w-full`} disabled={loading}>
+            {loading ? "Prijavljujem..." : "Prijavi se"}
+          </button>
+        </form>
+      </div>
+    </main>
   );
 }

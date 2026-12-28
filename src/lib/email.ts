@@ -25,7 +25,8 @@ async function getResendClient() {
   return await resendClientPromise;
 }
 
-export async function sendEmail(payload: EmailPayload) {
+/** Vraća da li je servis prihvatio mejl. */
+export async function sendEmail(payload: EmailPayload): Promise<boolean> {
   const resend = await getResendClient();
   const from = process.env.RESEND_FROM;
 
@@ -33,11 +34,11 @@ export async function sendEmail(payload: EmailPayload) {
     console.warn(
       "[Email] Email nije poslat - nedostaje RESEND_API_KEY ili RESEND_FROM"
     );
-    return;
+    return false;
   }
 
   try {
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from,
       to: payload.to,
       subject: payload.subject,
@@ -45,6 +46,12 @@ export async function sendEmail(payload: EmailPayload) {
       html: payload.html,
       attachments: payload.attachments,
     });
+    // Resend greške vraća u odgovoru, ne baca ih
+    if (error) {
+      console.error("[Email] Resend je odbio mejl:", error);
+      return false;
+    }
+    return true;
   } catch (error) {
     console.error("[Email] Greška pri slanju emaila:", error);
     throw error; // Baci grešku da bi se znalo da email nije poslat

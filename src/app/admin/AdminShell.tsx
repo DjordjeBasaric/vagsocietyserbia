@@ -1,121 +1,68 @@
- "use client";
-
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import * as React from "react";
-import { Container } from "@/components/Container";
 import { SignOutButton } from "@/app/admin/SignOutButton";
 
 const navItems = [
-  {
-    key: "events",
-    label: "Prijave za skup",
-    href: "/admin/events",
-  },
-  {
-    key: "products",
-    label: "Održavanje proizvoda",
-    href: "/admin/products",
-  },
-  {
-    key: "orders",
-    label: "Narudžbine",
-    href: "/admin/orders",
-  },
+  { key: "events", label: "Prijave", href: "/admin/events" },
+  { key: "archive", label: "Arhiva", href: "/admin/archive" },
+  { key: "products", label: "Proizvodi", href: "/admin/products" },
+  { key: "orders", label: "Narudžbine", href: "/admin/orders" },
 ] as const;
 
-type AdminSection = "overview" | (typeof navItems)[number]["key"];
+type AdminSection = (typeof navItems)[number]["key"];
 
 export function AdminShell({
   title,
-  subtitle,
   active,
   children,
 }: {
   title: string;
-  subtitle?: string;
   active: AdminSection;
   children: ReactNode;
 }) {
-  const [open, setOpen] = React.useState(false);
-
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <header className="border-b border-black/5 bg-white/80 backdrop-blur">
-        <Container>
-          <div className="flex flex-wrap items-center justify-between gap-4 py-4">
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setOpen((prev) => !prev)}
-                aria-expanded={open}
-                aria-controls="admin-nav"
-                className="button-ghost inline-flex items-center gap-2"
+    <div className="force-light min-h-screen bg-neutral-50 text-neutral-900">
+      <header className="border-b border-neutral-200 bg-white lg:sticky lg:top-0 lg:z-30">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 px-4 md:px-8">
+          <Link href="/" title="Otvori sajt" className="flex h-16 items-center">
+            <Image
+              src="/logo/vss_logo_black.png"
+              alt="VagSocietySerbia, otvori sajt"
+              width={1500}
+              height={407}
+              sizes="110px"
+              className="h-auto w-[104px]"
+              priority
+            />
+          </Link>
+          <nav
+            aria-label="Administracija"
+            className="order-last -mx-1 flex w-full gap-1 lg:order-none lg:mx-0 lg:w-auto lg:flex-1"
+          >
+            {navItems.map((item) => (
+              <Link
+                key={item.key}
+                href={item.href}
+                aria-current={item.key === active ? "page" : undefined}
+                className={`flex h-12 items-center border-b-2 px-3 text-sm font-medium transition lg:h-16 ${
+                  item.key === active
+                    ? "border-black text-black"
+                    : "border-transparent text-neutral-600 hover:text-black"
+                }`}
               >
-                <span
-                  aria-hidden
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-white"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-5 w-5 text-slate-700"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M4 7h16" />
-                    <path d="M4 12h16" />
-                    <path d="M4 17h16" />
-                  </svg>
-                </span>
-                <span className="text-sm font-medium text-slate-700">
-                  Meni
-                </span>
-              </button>
-
-              {open ? (
-                <div
-                  id="admin-nav"
-                  className="absolute left-0 mt-3 w-[min(320px,calc(100vw-3rem))] rounded-3xl border border-black/10 bg-white p-2 shadow-lg"
-                >
-                  <nav aria-label="Administratorska navigacija" className="grid gap-1">
-                    {navItems.map((item) => (
-                      <Link
-                        key={item.key}
-                        href={item.href}
-                        onClick={() => setOpen(false)}
-                        aria-current={item.key === active ? "page" : undefined}
-                        className={
-                          item.key === active
-                            ? "rounded-2xl bg-slate-900 px-4 py-3 text-sm font-medium text-white"
-                            : "rounded-2xl px-4 py-3 text-sm text-slate-700 hover:bg-black/5"
-                        }
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
-                  </nav>
-                  <div className="mt-2 border-t border-black/10 pt-2">
-                    <SignOutButton />
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </Container>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <SignOutButton />
+        </div>
       </header>
 
-      <Container>
-        <div className="py-10">
-          <p className="section-subtitle">Administratorski panel</p>
-          <h1 className="section-title">{title}</h1>
-          {subtitle ? <p className="mt-2 text-sm text-slate-500">{subtitle}</p> : null}
-        </div>
-
-        <div className="pb-16">{children}</div>
-      </Container>
+      <main className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-8">
+        <h1 className="mb-5 text-2xl font-semibold md:text-3xl">{title}</h1>
+        {children}
+      </main>
     </div>
   );
 }

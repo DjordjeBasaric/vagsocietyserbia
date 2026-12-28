@@ -81,6 +81,7 @@ model EventRegistration {
   arrivingWithTrailer Boolean
   additionalInfo      String
   status              RegistrationStatus @default(PENDING)
+  eventYear           Int                 @default(2026)
   createdAt           DateTime            @default(now())
   updatedAt           DateTime            @updatedAt
 
@@ -88,6 +89,7 @@ model EventRegistration {
 
   @@index([email])
   @@index([status])
+  @@index([eventYear, status])
 }
 
 model CarImage {

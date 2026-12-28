@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
+import { isAdmin, NOT_ADMIN_MESSAGE } from "@/lib/require-admin";
 import { productSchema } from "@/lib/validators";
 
 export type ProductActionState = {
@@ -18,90 +19,69 @@ function parsePriceToCents(raw: string) {
   return Math.round(value * 100);
 }
 
-export async function createProduct(
+/** Čuva proizvod: menja postojeći ako je poslat productId, inače pravi novi. */
+export async function saveProduct(
   _prevState: ProductActionState,
   formData: FormData
 ): Promise<ProductActionState> {
+  if (!(await isAdmin())) return { ok: false, message: NOT_ADMIN_MESSAGE };
+
+  const productId = String(formData.get("productId") || "");
+  const priceCents = parsePriceToCents(String(formData.get("price") || ""));
+  if (!priceCents) {
+    return { ok: false, message: "Cena mora biti broj veći od nule, na primer 25 ili 25,50." };
+  }
+
+  const parsed = productSchema.safeParse({
+    name: String(formData.get("name") || ""),
+    description: String(formData.get("description") || ""),
+    priceCents,
+    imageUrl: String(formData.get("imageUrl") || ""),
+    category: String(formData.get("category") || ""),
+    isActive: formData.get("isActive") === "on",
+  });
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message || "Neispravni podaci." };
+  }
+
   try {
-    const priceCents = parsePriceToCents(String(formData.get("price") || ""));
-    if (!priceCents) {
-      return { ok: false, message: "Cena mora biti validan broj." };
+    if (productId) {
+      await prisma.product.update({ where: { id: productId }, data: parsed.data });
+    } else {
+      await prisma.product.create({ data: parsed.data });
     }
+  } catch (error) {
+    console.error(error);
+    return { ok: false, message: "Proizvod nije sačuvan. Pokušajte ponovo." };
+  }
 
-    const raw = {
-      name: String(formData.get("name") || ""),
-      description: String(formData.get("description") || ""),
-      priceCents,
-      imageUrl: String(formData.get("imageUrl") || ""),
-      category: String(formData.get("category") || ""),
-      isActive: formData.get("isActive") === "on",
-    };
+  revalidatePath("/admin/products");
+  revalidatePath("/shop");
+  return { ok: true, message: productId ? "Izmene su sačuvane." : "Proizvod je dodat." };
+}
 
-    const parsed = productSchema.safeParse(raw);
-    if (!parsed.success) {
+export async function deleteProduct(
+  _prevState: ProductActionState,
+  formData: FormData
+): Promise<ProductActionState> {
+  if (!(await isAdmin())) return { ok: false, message: NOT_ADMIN_MESSAGE };
+
+  const productId = String(formData.get("productId") || "");
+  try {
+    const orders = await prisma.order.count({ where: { productId } });
+    if (orders > 0) {
       return {
         ok: false,
-        message: parsed.error.issues[0]?.message || "Neispravni podaci.",
+        message: "Proizvod ima narudžbine, pa ne može da se obriše. Umesto toga ga sakrijte iz prodavnice.",
       };
     }
-
-    await prisma.product.create({ data: parsed.data });
-    revalidatePath("/admin");
-    revalidatePath("/shop");
-    return { ok: true, message: "Proizvod kreiran." };
-  } catch (error) {
-    console.error(error);
-    return { ok: false, message: "Ne mozemo da kreiramo proizvod." };
-  }
-}
-
-export async function updateProduct(formData: FormData): Promise<void> {
-  try {
-    const productId = String(formData.get("productId") || "");
-    const priceCents = parsePriceToCents(String(formData.get("price") || ""));
-    if (!productId) {
-      return;
-    }
-    if (!priceCents) {
-      return;
-    }
-
-    const raw = {
-      name: String(formData.get("name") || ""),
-      description: String(formData.get("description") || ""),
-      priceCents,
-      imageUrl: String(formData.get("imageUrl") || ""),
-      category: String(formData.get("category") || ""),
-      isActive: formData.get("isActive") === "on",
-    };
-
-    const parsed = productSchema.safeParse(raw);
-    if (!parsed.success) {
-      return;
-    }
-
-    await prisma.product.update({
-      where: { id: productId },
-      data: parsed.data,
-    });
-    revalidatePath("/admin");
-    revalidatePath("/shop");
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-export async function deleteProduct(formData: FormData): Promise<void> {
-  try {
-    const productId = String(formData.get("productId") || "");
-    if (!productId) {
-      return;
-    }
-
     await prisma.product.delete({ where: { id: productId } });
-    revalidatePath("/admin");
-    revalidatePath("/shop");
   } catch (error) {
     console.error(error);
+    return { ok: false, message: "Proizvod nije obrisan. Pokušajte ponovo." };
   }
+
+  revalidatePath("/admin/products");
+  revalidatePath("/shop");
+  return { ok: true, message: "" };
 }

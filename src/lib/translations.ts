@@ -12,7 +12,13 @@ export const translations = {
     home: {
       tagline: "Zajednica VAG entuzijasta posvećena dobrim automobilima i nezaboravnim putovanjima kroz Srbiju i Evropu.",
       registerButton: "Prijava za skup",
-      nextEventDate: "9. i 10. maj 2026",
+      nextEventDate: "22. i 23. maj 2027.",
+      nextEventLocation: "Kovilovo Resort, Beograd",
+      countdown: {
+        days: "dana",
+        hours: "sati",
+        minutes: "minuta",
+      },
       stats: {
         founded: "Osnovani",
         members: "Aktivni članovi",
@@ -24,10 +30,19 @@ export const translations = {
         paragraph1: "Vag Society Serbia je nastao iz jednostavne ideje: da okupimo što više zaljubljenika u VAG grupaciju vozila na jednom mestu kroz druženje, razmenu iskustava i zajedničke vožnje.",
         paragraph2: "Gradimo zajednicu koja neguje kvalitetne automobile, dobru energiju i nezaboravna putovanja, uz poštovanje prema kulturi i ljudima koji je stvaraju.",
       },
+      previousPhoto: "Prethodna slika",
+      nextPhoto: "Sledeća slika",
+      eventGallery: {
+        title: "Sa prošlog skupa",
+        description: "Automobili i ljudi zbog kojih se svake godine ponovo okupljamo.",
+        open: "Otvori sliku {number}",
+        photo: "Slika sa skupa, {number} od {count}",
+        showAll: "Prikaži sve slike ({count})",
+        close: "Zatvori",
+      },
       gallery: {
-        subtitle: "Galerija",
         title: "Neki od naših projekata",
-        placeholder: "Prevucite za listanje kroz galeriju.",
+        photo: "Fotografija projekta",
       },
       join: {
         subtitle: "Pridruži se klubu",
@@ -38,6 +53,7 @@ export const translations = {
     footer: {
       description:
         "Zvanični automobilski klub koji slavi VAG kulturu u Srbiji i šire. Pridruži se događajima, upoznaj članove i nosi klupsku opremu.",
+      menuTitle: "Meni",
       contactTitle: "Kontakt",
       location: "Beograd, Srbija",
       rights: "© {year} VagSocietySerbia. Sva prava zadržana.",
@@ -49,7 +65,6 @@ export const translations = {
       details: {
         date: "Datum",
         location: "Lokacija",
-        expectations: "Šta da očekujete",
       },
       sponsors: {
         title: "Naši sponzori",
@@ -186,7 +201,13 @@ export const translations = {
     home: {
       tagline: "A community of VAG enthusiasts dedicated to great cars and unforgettable journeys through Serbia and Europe.",
       registerButton: "Register for event",
-      nextEventDate: "9 and 10 May 2026",
+      nextEventDate: "22 and 23 May 2027",
+      nextEventLocation: "Kovilovo Resort, Belgrade",
+      countdown: {
+        days: "days",
+        hours: "hours",
+        minutes: "minutes",
+      },
       stats: {
         founded: "Founded",
         members: "Active members",
@@ -198,10 +219,19 @@ export const translations = {
         paragraph1: "Vag Society Serbia was born from a simple idea: to gather as many VAG vehicle enthusiasts as possible in one place through socializing, sharing experiences, and group drives.",
         paragraph2: "We're building a community that nurtures quality cars, good energy, and unforgettable journeys, with respect for the culture and people who create it.",
       },
+      previousPhoto: "Previous photo",
+      nextPhoto: "Next photo",
+      eventGallery: {
+        title: "From the last event",
+        description: "The cars and people that bring us back together every year.",
+        open: "Open photo {number}",
+        photo: "Event photo, {number} of {count}",
+        showAll: "Show all photos ({count})",
+        close: "Close",
+      },
       gallery: {
-        subtitle: "Gallery",
         title: "Some of our projects",
-        placeholder: "Swipe to browse the gallery.",
+        photo: "Project photo",
       },
       join: {
         subtitle: "Join the club",
@@ -212,6 +242,7 @@ export const translations = {
     footer: {
       description:
         "The official car club celebrating VAG culture in Serbia and beyond. Join events, meet members, and wear the club gear.",
+      menuTitle: "Menu",
       contactTitle: "Contact",
       location: "Belgrade, Serbia",
       rights: "© {year} VagSocietySerbia. All rights reserved.",
@@ -223,7 +254,6 @@ export const translations = {
       details: {
         date: "Date",
         location: "Location",
-        expectations: "What to expect",
       },
       sponsors: {
         title: "Our sponsors",

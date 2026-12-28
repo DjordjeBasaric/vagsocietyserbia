@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* .force-light: deo stranice koji ostaje svetao i kad je uključena tamna tema (admin) */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.force-light, .force-light *)));
 
 :root {
   --background: #f7f7f8;

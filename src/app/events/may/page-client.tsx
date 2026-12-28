@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Container } from "@/components/Container";
 import { SponsorsSection } from "@/components/SponsorsSection";
 import { RegistrationForm } from "@/app/events/may/RegistrationForm";
+import { EVENT_LOCATION_URL } from "@/lib/event";
 import { useLanguage } from "@/lib/language-context";
 import { t } from "@/lib/translations";
 
@@ -13,78 +14,82 @@ export function MayEventPageClient() {
   const details = [
     {
       key: "date",
-      value: language === "sr" ? "9. i 10. maj 2026" : "9. and 10. May 2026",
+      value: t("home.nextEventDate", language),
     },
     {
       key: "location",
       value: (
         <a
-          href="https://www.google.com/maps/place/Ковилово+Ризорт/@44.9157588,20.4583177,16.34z/data=!4m9!3m8!1s0x475a639d612b6af3:0x215f1c95ee5f9a0b!5m2!4m1!1i2!8m2!3d44.9140531!4d20.4627906!16s%2Fg%2F11f3wmcshs?entry=ttu&g_ep=EgoyMDI2MDEyMS4wIKXMDSoASAFQAw%3D%3D"
+          href={EVENT_LOCATION_URL}
           target="_blank"
           rel="noreferrer"
-          className="underline underline-offset-4 decoration-black/20 hover:decoration-black/60 dark:decoration-white/20 dark:hover:decoration-white/60"
+          className="underline decoration-white/40 underline-offset-4 transition hover:decoration-white"
         >
           Beograd – Kovilovo Resort
         </a>
       ),
     },
-    {
-      key: "expectations",
-      value: language === "sr"
-        ? "Izložba, druženje, vožnje i fotografisanje"
-        : "Exhibition, socializing, drives and photography",
-    },
   ];
 
   return (
-    <main className="py-16 pb-24 md:pb-0">
-      <Container>
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <h1 className="section-title fade-up delay-1 text-center lg:text-left">
+    <main>
+      <section className="relative isolate flex min-h-[80svh] flex-col justify-end overflow-hidden bg-black pb-10 pt-28 text-white md:pb-14">
+        <Image
+          src="/gallery/9.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          quality={85}
+          className="-z-10 object-cover"
+        />
+        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-black/70 to-transparent" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/60 to-black/20" />
+        <Container>
+          <div className="fade-up">
+            <h1 className="text-5xl font-semibold leading-none tracking-tight md:text-8xl">
               {t("event.title", language)}
             </h1>
-            <p className="-mx-6 mt-4 px-6 text-center text-slate-600 dark:text-slate-300 fade-up delay-2 lg:mx-0 lg:px-0 lg:text-left">
+            <p className="mt-5 max-w-2xl text-base text-white/85 md:text-lg">
               {t("event.description", language)}
             </p>
-            <div className="mt-6 grid gap-4 text-sm text-slate-600 dark:text-slate-300">
-              {details.map((item, index) => (
-                <div
-                  key={item.key}
-                  className="glass-panel rounded-2xl p-4 fade-in"
-                  style={{ animationDelay: `${index * 0.08}s` }}
-                >
-                  <p className="text-slate-900 dark:text-white">
-                    {t(`event.details.${item.key}`, language)}
-                  </p>
-                  <p>{item.value}</p>
-                </div>
-              ))}
+          </div>
+          <dl className="fade-up delay-1 mt-10 grid gap-5 border-t border-white/25 pt-6 md:grid-cols-2 md:gap-8">
+            {details.map((item) => (
+              <div key={item.key}>
+                <dt className="text-sm text-white/70">
+                  {t(`event.details.${item.key}`, language)}
+                </dt>
+                <dd className="mt-1 text-lg font-medium md:text-xl">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Container>
+      </section>
+
+      <section className="py-14 md:py-24">
+        <Container>
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+            <div className="lg:sticky lg:top-32 lg:self-start">
+              <h2 className="section-title">{t("event.form.title", language)}</h2>
+              <p className="mt-4 text-slate-600 dark:text-slate-300">
+                {t("event.form.subtitle", language)}
+              </p>
+              <Image
+                src="/prijava_slika.jpg"
+                alt="VAG Society Event"
+                width={800}
+                height={520}
+                sizes="420px"
+                className="mt-8 hidden aspect-[4/3] w-full rounded-3xl bg-black object-contain lg:block"
+              />
             </div>
+            <RegistrationForm />
           </div>
-          <div className="fade-in overflow-hidden rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-black">
-            <Image
-              src="/prijava_slika.jpg"
-              alt="Prijava za skup"
-              width={800}
-              height={520}
-              className="h-full w-full object-contain bg-black"
-            />
-          </div>
-        </div>
+        </Container>
+      </section>
 
-        <SponsorsSection />
-
-        <div className="mt-12">
-          <h2 className="text-2xl text-slate-900 dark:text-white fade-up">
-            {t("event.form.title", language)}
-          </h2>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 fade-up delay-1">
-            {t("event.form.subtitle", language)}
-          </p>
-          <RegistrationForm />
-        </div>
-      </Container>
+      <SponsorsSection />
     </main>
   );
 }

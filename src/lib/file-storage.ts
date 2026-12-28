@@ -81,7 +81,8 @@ async function uploadToCloudinary(
 
   const timestamp = Math.floor(Date.now() / 1000);
   const folder = `${cloudFolder}/${registrationId}`;
-  const signatureBase = `folder=${folder}&timestamp=${timestamp}${cloudSecret}`;
+  // format=jpg: Cloudinary i HEIC sa iPhone-a čuva kao JPG, jer ga većina pregledača ne prikazuje
+  const signatureBase = `folder=${folder}&format=jpg&timestamp=${timestamp}${cloudSecret}`;
   const signature = crypto
     .createHash("sha1")
     .update(signatureBase)
@@ -100,6 +101,7 @@ async function uploadToCloudinary(
   form.append("api_key", cloudKey);
   form.append("timestamp", String(timestamp));
   form.append("folder", folder);
+  form.append("format", "jpg");
   form.append("signature", signature);
 
   const response = await fetch(

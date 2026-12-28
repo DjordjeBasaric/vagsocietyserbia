@@ -1,119 +1,60 @@
 /* eslint-disable @next/next/no-img-element */
+import { FiChevronDown, FiPlus } from "react-icons/fi";
+import { AdminShell } from "@/app/admin/AdminShell";
+import { ProductForm } from "@/app/admin/products/ProductForm";
+import { ui } from "@/app/admin/ui";
 import { prisma } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
-import { deleteProduct, updateProduct } from "@/app/actions/product-actions";
-import { AdminShell } from "@/app/admin/AdminShell";
-import { ProductCreateForm } from "@/app/admin/ProductCreateForm";
+import { requireAdmin } from "@/lib/require-admin";
 
 export const dynamic = "force-dynamic";
 
+const summaryClass =
+  "flex cursor-pointer list-none items-center gap-4 rounded-xl p-3 transition hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-black [&::-webkit-details-marker]:hidden";
+
 export default async function AdminProductsPage() {
-  const products = await prisma.product.findMany({
-    orderBy: { createdAt: "desc" },
-  });
+  await requireAdmin("/admin/products");
+  const products = await prisma.product.findMany({ orderBy: { createdAt: "desc" } });
 
   return (
-    <AdminShell
-      title="Odrzavanje proizvoda"
-      subtitle="Kreiraj i uredi proizvode u prodavnici"
-      active="products"
-    >
-      <section className="glass-panel rounded-3xl p-8">
-        <h2 className="text-2xl text-slate-900">Novi proizvod</h2>
-        <ProductCreateForm />
-      </section>
+    <AdminShell title="Proizvodi" active="products">
+      {/* key: posle dodavanja se forma zatvara i prazni */}
+      <details key={products.length} className={`group ${ui.card}`}>
+        <summary className={summaryClass}>
+          <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-black text-white">
+            <FiPlus aria-hidden className="h-5 w-5" />
+          </span>
+          <span className="flex-1 font-semibold">Dodaj proizvod</span>
+          <FiChevronDown aria-hidden className="h-5 w-5 transition group-open:rotate-180" />
+        </summary>
+        <ProductForm />
+      </details>
 
-      <section className="mt-12">
-        <h2 className="text-2xl text-slate-900">Postojeci proizvodi</h2>
-        <div className="mt-6 grid gap-6">
-          {products.length === 0 ? (
-            <div className="glass-panel rounded-3xl p-8 text-slate-600">
-              Nema proizvoda.
-            </div>
-          ) : (
-            products.map((product) => (
-              <div
-                key={product.id}
-                className="glass-panel rounded-3xl p-6"
-              >
-                <div className="grid gap-6 lg:grid-cols-[0.6fr_1.4fr]">
-                  <div className="overflow-hidden rounded-2xl border border-black/10 bg-white">
-                    <img
-                      src={product.imageUrl}
-                      alt={product.name}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="grid gap-4">
-                    <form action={updateProduct} className="grid gap-4">
-                      <input
-                        type="hidden"
-                        name="productId"
-                        value={product.id}
-                      />
-                      <input
-                        name="name"
-                        defaultValue={product.name}
-                        className="field"
-                      />
-                      <input
-                        name="price"
-                        defaultValue={(product.priceCents / 100).toFixed(2)}
-                        className="field"
-                      />
-                      <select
-                        name="category"
-                        defaultValue={product.category}
-                        className="field"
-                        required
-                      >
-                        <option value="APPAREL">Odeca</option>
-                        <option value="ACCESSORIES">Aksesoari</option>
-                        <option value="STICKERS">Nalepnice</option>
-                      </select>
-                      <input
-                        name="imageUrl"
-                        defaultValue={product.imageUrl}
-                        className="field"
-                      />
-                      <textarea
-                        name="description"
-                        defaultValue={product.description}
-                        className="textarea h-28"
-                      />
-                      <label className="flex items-center gap-3 text-sm text-slate-600">
-                        <input
-                          type="checkbox"
-                          name="isActive"
-                          defaultChecked={product.isActive}
-                          className="h-4 w-4"
-                        />
-                        Aktivan proizvod
-                      </label>
-                      <button type="submit" className="button-outline w-fit">
-                        Azuriraj
-                      </button>
-                    </form>
-                    <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600">
-                      <form action={deleteProduct}>
-                        <input
-                          type="hidden"
-                          name="productId"
-                          value={product.id}
-                        />
-                        <button type="submit" className="button-ghost">
-                          Obrisi
-                        </button>
-                      </form>
-                      <span>Trenutna cena: {formatPrice(product.priceCents)}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </section>
+      {products.length === 0 ? (
+        <p className={`${ui.empty} mt-4`}>Još nema proizvoda.</p>
+      ) : (
+        <ul className="mt-4 space-y-3">
+          {products.map((product) => (
+            <li key={product.id}>
+              <details className={`group ${ui.card}`}>
+                <summary className={summaryClass}>
+                  <img src={product.imageUrl} alt="" className="h-12 w-12 rounded-lg bg-neutral-100 object-cover" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{product.name}</span>
+                    <span className="block text-sm text-neutral-700">
+                      {formatPrice(product.priceCents)}
+                      {product.isActive ? "" : ", sakriven"}
+                    </span>
+                  </span>
+                  <span className="text-sm font-medium">Izmeni</span>
+                  <FiChevronDown aria-hidden className="h-5 w-5 transition group-open:rotate-180" />
+                </summary>
+                <ProductForm product={product} />
+              </details>
+            </li>
+          ))}
+        </ul>
+      )}
     </AdminShell>
   );
 }

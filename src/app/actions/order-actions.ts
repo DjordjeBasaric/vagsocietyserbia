@@ -1,6 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/db";
+import { isAdmin } from "@/lib/require-admin";
 import { orderSchema } from "@/lib/validators";
 import { sendEmail } from "@/lib/email";
 import { formatPrice } from "@/lib/format";
@@ -106,6 +107,7 @@ const orderStatusSchema = z.object({
 });
 
 export async function updateOrderStatus(formData: FormData): Promise<void> {
+  if (!(await isAdmin())) return;
   try {
     const parsed = orderStatusSchema.safeParse({
       orderId: String(formData.get("orderId") || ""),

@@ -33,7 +33,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: {
-      bodySizeLimit: "4mb", // Increased from default 1MB to allow image uploads
+      bodySizeLimit: "4.5mb", // Slike do 4MB ukupno + ostatak forme; Vercel prima najviše 4.5MB
     },
   },
 };

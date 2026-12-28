@@ -7,6 +7,8 @@ import { prisma } from "@/lib/db";
 import { eventRegistrationSchema } from "@/lib/validators";
 import { storeEventImages } from "@/lib/file-storage";
 import { sendEmail } from "@/lib/email";
+import { CURRENT_EVENT_YEAR } from "@/lib/event";
+import { isAdmin, NOT_ADMIN_MESSAGE } from "@/lib/require-admin";
 
 export type RegistrationActionState = {
   ok: boolean;
@@ -47,7 +49,7 @@ function buildPendingEmail(lang: "sr" | "en", firstName: string) {
             <td style="padding: 40px;">
               <h1 style="margin: 0 0 20px; font-size: 24px; font-weight: 600; color: #000000;">Registration received!</h1>
               <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6; color: #333333;">Hi ${firstName},</p>
-              <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6; color: #333333;">Thank you for your registration for VAG Society Event 9–10 May 2026.</p>
+              <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6; color: #333333;">Thank you for your registration for VAG Society Event 22–23 May 2027.</p>
               <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: #333333;">Our team will review your registration and contact you via email with further information.</p>
               <div style="background-color: #f9f9f9; border-left: 4px solid #000000; padding: 16px; margin: 24px 0;">
                 <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #666666;">Your registration is currently pending approval. We'll reach out once it's confirmed.</p>
@@ -97,7 +99,7 @@ function buildPendingEmail(lang: "sr" | "en", firstName: string) {
             <td style="padding: 40px;">
               <h1 style="margin: 0 0 20px; font-size: 24px; font-weight: 600; color: #000000;">Prijava je uspešno poslata!</h1>
               <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6; color: #333333;">Poštovani,</p>
-              <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6; color: #333333;">Hvala vam na prijavi za VAG Society Event 9–10. maj 2026.</p>
+              <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6; color: #333333;">Hvala vam na prijavi za VAG Society Event 22–23. maj 2027.</p>
               <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: #333333;">Naš tim će pregledati vašu prijavu i kontaktirati vas putem emaila sa daljim informacijama.</p>
               <div style="background-color: #f9f9f9; border-left: 4px solid #000000; padding: 16px; margin: 24px 0;">
                 <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #666666;">Vaša prijava je trenutno na čekanju. Javićemo se kada bude potvrđena.</p>
@@ -151,7 +153,7 @@ function buildApprovedEmail(lang: "sr" | "en", firstName: string) {
             <td style="padding: 40px;">
               <h1 style="margin: 0 0 20px; font-size: 24px; font-weight: 600; color: #000000;">Registration approved!</h1>
               <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6; color: #333333;">Dear ${firstName},</p>
-              <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: #333333;">We are pleased to inform you that your registration has been APPROVED and you are officially part of the VAG Society Event 2026, organized by VAG Society Serbia.</p>
+              <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: #333333;">We are pleased to inform you that your registration has been APPROVED and you are officially part of the VAG Society Event 2027, organized by VAG Society Serbia.</p>
               
               <!-- Event Details Box -->
               <div style="background-color: #f0f9f0; border: 2px solid #4caf50; border-radius: 6px; padding: 24px; margin: 24px 0;">
@@ -180,7 +182,7 @@ function buildApprovedEmail(lang: "sr" | "en", firstName: string) {
                           </td>
                           <td>
                             <p style="margin: 0; font-size: 16px; font-weight: 600; color: #2e7d32;">Date:</p>
-                            <p style="margin: 4px 0 0; font-size: 15px; color: #333333;">May 9 and 10, 2026</p>
+                            <p style="margin: 4px 0 0; font-size: 15px; color: #333333;">May 22 and 23, 2027</p>
                           </td>
                         </tr>
                       </table>
@@ -190,7 +192,7 @@ function buildApprovedEmail(lang: "sr" | "en", firstName: string) {
                     <td>
                       <p style="margin: 0 0 12px; font-size: 16px; font-weight: 600; color: #2e7d32;">📆 Arrival and event schedule</p>
                       <p style="margin: 4px 0; font-size: 15px; color: #333333;"><strong>Arrival and registration:</strong></p>
-                      <p style="margin: 4px 0 12px; font-size: 15px; color: #333333;">📌 Saturday, May 9 – from 09:00 to 12:00</p>
+                      <p style="margin: 4px 0 12px; font-size: 15px; color: #333333;">📌 Saturday, May 22 – from 09:00 to 12:00</p>
                       <p style="margin: 4px 0; font-size: 15px; color: #333333;"><strong>Event duration:</strong></p>
                       <p style="margin: 4px 0; font-size: 15px; color: #333333;">📌 Saturday: 12:00 – 21:00</p>
                       <p style="margin: 4px 0; font-size: 15px; color: #333333;">📌 Sunday: 9:00 – 13:00</p>
@@ -266,7 +268,7 @@ function buildApprovedEmail(lang: "sr" | "en", firstName: string) {
             <td style="padding: 40px;">
               <h1 style="margin: 0 0 20px; font-size: 24px; font-weight: 600; color: #000000;">Prijava odobrena!</h1>
               <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6; color: #333333;">Poštovani,</p>
-              <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: #333333;">Zadovoljstvo nam je da vas obavestimo da je vaša prijava ODOBRENA i da ste zvanično deo VAG Society Eventa 2026, koji organizuje VAG Society Serbia.</p>
+              <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: #333333;">Zadovoljstvo nam je da vas obavestimo da je vaša prijava ODOBRENA i da ste zvanično deo VAG Society Eventa 2027, koji organizuje VAG Society Serbia.</p>
               
               <!-- Event Details Box -->
               <div style="background-color: #f0f9f0; border: 2px solid #4caf50; border-radius: 6px; padding: 24px; margin: 24px 0;">
@@ -295,7 +297,7 @@ function buildApprovedEmail(lang: "sr" | "en", firstName: string) {
                           </td>
                           <td>
                             <p style="margin: 0; font-size: 16px; font-weight: 600; color: #2e7d32;">Datum:</p>
-                            <p style="margin: 4px 0 0; font-size: 15px; color: #333333;">9. i 10. maj 2026.</p>
+                            <p style="margin: 4px 0 0; font-size: 15px; color: #333333;">22. i 23. maj 2027.</p>
                           </td>
                         </tr>
                       </table>
@@ -305,7 +307,7 @@ function buildApprovedEmail(lang: "sr" | "en", firstName: string) {
                     <td>
                       <p style="margin: 0 0 12px; font-size: 16px; font-weight: 600; color: #2e7d32;">📆 Detalji dolaska i trajanja događaja</p>
                       <p style="margin: 4px 0; font-size: 15px; color: #333333;"><strong>Dolazak i prijava učesnika:</strong></p>
-                      <p style="margin: 4px 0 12px; font-size: 15px; color: #333333;">📌 Subota, 9. maj – od 09:00 do 12:00 časova</p>
+                      <p style="margin: 4px 0 12px; font-size: 15px; color: #333333;">📌 Subota, 22. maj – od 09:00 do 12:00 časova</p>
                       <p style="margin: 4px 0; font-size: 15px; color: #333333;"><strong>Trajanje događaja:</strong></p>
                       <p style="margin: 4px 0; font-size: 15px; color: #333333;">📌 Subota: 12:00 – 21:00</p>
                       <p style="margin: 4px 0; font-size: 15px; color: #333333;">📌 Nedelja: 9:00 – 13:00</p>
@@ -397,7 +399,7 @@ function buildDeclinedEmail(lang: "sr" | "en", firstName: string) {
             <td style="padding: 40px;">
               <h1 style="margin: 0 0 20px; font-size: 24px; font-weight: 600; color: #000000;">Obaveštenje o prijavi</h1>
               <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6; color: #333333;">Poštovani,</p>
-              <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: #333333;">Zahvaljujemo vam se na prijavi za VAG Society Event 9–10. maj 2026. i na interesovanju da budete deo našeg događaja.</p>
+              <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: #333333;">Zahvaljujemo vam se na prijavi za VAG Society Event 22–23. maj 2027. i na interesovanju da budete deo našeg događaja.</p>
               
               <!-- Decline Notice Box -->
               <div style="background-color: #fff5f5; border: 2px solid #f44336; border-radius: 6px; padding: 24px; margin: 24px 0;">
@@ -447,9 +449,6 @@ export async function submitEventRegistration(
   formData: FormData
 ): Promise<RegistrationActionState> {
   try {
-    // Debug: loguj sve ključeve iz FormData
-    console.log("[Registration] FormData keys:", Array.from(formData.keys()));
-    
     // Pokušaj da dobiješ podatke sa i bez prefiksa (Next.js dodaje prefiks)
     const getValue = (key: string) => {
       // Prvo probaj bez prefiksa
@@ -482,8 +481,6 @@ export async function submitEventRegistration(
       additionalInfo: String(getValue("additionalInfo") || ""),
     };
     const language = normalizeLanguage(getValue("language"));
-
-    console.log("[Registration] Parsed raw data:", raw);
 
     const parsed = eventRegistrationSchema.safeParse(raw);
     if (!parsed.success) {
@@ -575,17 +572,29 @@ export async function submitEventRegistration(
         city: parsed.data.city,
         arrivingWithTrailer: parsed.data.arrivingWithTrailer,
         additionalInfo: parsed.data.additionalInfo || "",
+        eventYear: CURRENT_EVENT_YEAR,
       },
     });
 
-    const stored = await storeEventImages(files, registration.id);
-    if (stored.length) {
+    try {
+      const stored = await storeEventImages(files, registration.id);
       await prisma.carImage.createMany({
         data: stored.map((file) => ({
           url: file.url,
           registrationId: registration.id,
         })),
       });
+    } catch (uploadError) {
+      console.error("[Registration] Failed to store images:", uploadError);
+      // Bez ovoga bi ostala prijava bez slika, a ponovni pokušaj bi napravio duplikat
+      await prisma.eventRegistration.delete({ where: { id: registration.id } });
+      return {
+        ok: false,
+        message:
+          language === "en"
+            ? "The photos could not be uploaded, so the registration was not sent. Please try again."
+            : "Slike nisu otpremljene, pa prijava nije poslata. Pokušajte ponovo.",
+      };
     }
 
     // Pokušaj da pošalješ email, ali ne dozvoli da greška spreči čuvanje prijave
@@ -609,80 +618,86 @@ export async function submitEventRegistration(
     };
   } catch (error) {
     console.error("[Registration] Error:", error);
-    const errorMessage = error instanceof Error ? error.message : "Nije moguće poslati prijavu.";
-    return { ok: false, message: errorMessage };
+    return {
+      ok: false,
+      message:
+        formData.get("language") === "en"
+          ? "The registration could not be sent. Please try again."
+          : "Prijava nije poslata. Pokušajte ponovo.",
+    };
   }
 }
 
-export async function approveRegistration(formData: FormData): Promise<void> {
+export type Decision = "APPROVED" | "DECLINED";
+export type DecisionResult = { ok: boolean; emailSent: boolean; message: string };
+
+function loadPriceListAttachment() {
   try {
-    const id = String(formData.get("registrationId") || "");
-    if (!id) {
-      return;
-    }
-
-    const registration = await (prisma.eventRegistration as any).update({
-      where: { id },
-      data: { status: "APPROVED" },
-    });
-
-    const lang = normalizeLanguage(registration.language);
-    const emailPayload = buildApprovedEmail(lang, registration.firstName);
-    
-    // Load price list attachment
-    let attachment;
-    try {
-      const priceListPath = join(process.cwd(), "public", "cenovnik_resort.jpg");
-      const priceListBuffer = readFileSync(priceListPath);
-      // Resend API accepts Buffer directly
-      attachment = [
-        {
-          filename: "cenovnik_resort.jpg",
-          content: priceListBuffer,
-        },
-      ];
-    } catch (attachmentError) {
-      console.warn("[Registration] Failed to load price list attachment:", attachmentError);
-      // Continue without attachment if file not found
-    }
-    
-    await sendEmail({
-      to: registration.email,
-      subject: emailPayload.subject,
-      text: emailPayload.text,
-      html: emailPayload.html,
-      attachments: attachment,
-    });
-
-    revalidatePath("/admin");
+    const content = readFileSync(join(process.cwd(), "public", "cenovnik_resort.jpg"));
+    return [{ filename: "cenovnik_resort.jpg", content }];
   } catch (error) {
-    console.error(error);
+    console.warn("[Registration] Failed to load price list attachment:", error);
+    return undefined;
   }
 }
 
-export async function declineRegistration(formData: FormData): Promise<void> {
-  try {
-    const id = String(formData.get("registrationId") || "");
-    if (!id) {
-      return;
-    }
-
-    const registration = await (prisma.eventRegistration as any).update({
-      where: { id },
-      data: { status: "DECLINED" },
-    });
-
-    const lang = normalizeLanguage(registration.language);
-    const emailPayload = buildDeclinedEmail(lang, registration.firstName);
-    await sendEmail({
-      to: registration.email,
-      subject: emailPayload.subject,
-      text: emailPayload.text,
-      html: emailPayload.html,
-    });
-
-    revalidatePath("/admin");
-  } catch (error) {
-    console.error(error);
+/** Menja status prijave i učesniku šalje mejl o odluci. */
+export async function decideRegistration(
+  id: string,
+  previousStatus: "PENDING" | Decision,
+  decision: Decision
+): Promise<DecisionResult> {
+  if (!(await isAdmin())) {
+    return { ok: false, emailSent: false, message: NOT_ADMIN_MESSAGE };
   }
+  if (decision !== "APPROVED" && decision !== "DECLINED") {
+    return { ok: false, emailSent: false, message: "Nepoznata odluka." };
+  }
+
+  try {
+    // Arhivirane prijave se ne menjaju, a prethodni status sprečava dvostruki mejl
+    // ako je drugi administrator u međuvremenu već odlučio.
+    const { count } = await prisma.eventRegistration.updateMany({
+      where: {
+        AND: [{ status: previousStatus }, { status: { not: decision } }],
+        id,
+        eventYear: CURRENT_EVENT_YEAR,
+      },
+      data: { status: decision },
+    });
+    if (count === 0) {
+      return {
+        ok: false,
+        emailSent: false,
+        message: "Ova prijava je u međuvremenu promenjena. Osvežili smo spisak.",
+      };
+    }
+  } catch (error) {
+    console.error("[Registration] Failed to save decision:", error);
+    return {
+      ok: false,
+      emailSent: false,
+      message: "Odluka nije sačuvana i mejl nije poslat. Pokušajte ponovo.",
+    };
+  }
+
+  let emailSent = false;
+  try {
+    const registration = await prisma.eventRegistration.findUniqueOrThrow({ where: { id } });
+    const lang = normalizeLanguage(registration.language);
+    const email =
+      decision === "APPROVED"
+        ? buildApprovedEmail(lang, registration.firstName)
+        : buildDeclinedEmail(lang, registration.firstName);
+    emailSent = await sendEmail({
+      to: registration.email,
+      ...email,
+      attachments: decision === "APPROVED" ? loadPriceListAttachment() : undefined,
+    });
+  } catch (error) {
+    console.error("[Registration] Failed to send decision email:", error);
+  }
+
+  revalidatePath("/admin/events");
+  return { ok: true, emailSent, message: "" };
 }

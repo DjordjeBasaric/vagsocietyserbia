@@ -20,12 +20,18 @@ const fold = (text: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/đ|dj/g, "d");
 
+const phoneDigits = (phone: string) => phone.replace(/\D/g, "");
+
 /**
- * Traži po imenu, emailu, automobilu, mestu i tekstu o automobilu.
+ * Traži po imenu, emailu, telefonu, automobilu, mestu i tekstu o automobilu.
  * Svaka reč mora da se nađe u bar jednom od tih polja.
  */
 async function findMatchingIds(eventYear: number, query: string): Promise<string[]> {
-  const words = fold(query).split(/\s+/).filter(Boolean);
+  const words = fold(query)
+    .split(/\s+/)
+    // „060/123-456“ i „+38160123456“ se porede samo po ciframa
+    .map((word) => (/^[+(]?\d[\d/()-]{2,}$/.test(word) ? phoneDigits(word) : word))
+    .filter(Boolean);
   const rows = await prisma.eventRegistration.findMany({
     where: { eventYear },
     select: {
@@ -33,6 +39,7 @@ async function findMatchingIds(eventYear: number, query: string): Promise<string
       firstName: true,
       lastName: true,
       email: true,
+      phone: true,
       carModel: true,
       country: true,
       city: true,
@@ -47,6 +54,9 @@ async function findMatchingIds(eventYear: number, query: string): Promise<string
           row.firstName,
           row.lastName,
           row.email,
+          row.phone,
+          phoneDigits(row.phone),
+          phoneDigits(row.phone).replace(/^(00)?381/, "0"),
           row.carModel,
           row.country,
           row.city,
@@ -99,6 +109,7 @@ export async function loadRegistrations(
       id: row.id,
       name: `${row.firstName} ${row.lastName}`.trim(),
       email: row.email,
+      phone: row.phone,
       carModel: row.carModel,
       country: row.country,
       city: row.city,

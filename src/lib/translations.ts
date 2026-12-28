@@ -32,8 +32,11 @@ export const translations = {
       },
       previousPhoto: "Prethodna slika",
       nextPhoto: "Sledeća slika",
+      ourEvents: {
+        title: "Naši skupovi",
+      },
       eventGallery: {
-        title: "Sa prošlog skupa",
+        title: "Sa prošlog skupa u Kovilovu",
         description: "Automobili i ljudi zbog kojih se svake godine ponovo okupljamo.",
         open: "Otvori sliku {number}",
         photo: "Slika sa skupa, {number} od {count}",
@@ -221,8 +224,11 @@ export const translations = {
       },
       previousPhoto: "Previous photo",
       nextPhoto: "Next photo",
+      ourEvents: {
+        title: "Our events",
+      },
       eventGallery: {
-        title: "From the last event",
+        title: "From the last event in Kovilovo",
         description: "The cars and people that bring us back together every year.",
         open: "Open photo {number}",
         photo: "Event photo, {number} of {count}",

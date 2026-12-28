@@ -566,6 +566,7 @@ export async function submitEventRegistration(
         firstName,
         lastName,
         email: parsed.data.email.toLowerCase(),
+        phone: parsed.data.phone.trim(),
         language,
         carModel: parsed.data.carModel,
         country: parsed.data.country,

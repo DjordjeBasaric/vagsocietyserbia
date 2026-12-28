@@ -74,6 +74,7 @@ model EventRegistration {
   firstName           String
   lastName            String
   email               String
+  phone               String              @default("")
   language            String              @default("sr")
   carModel            String
   country             String

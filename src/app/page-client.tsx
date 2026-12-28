@@ -7,32 +7,24 @@ import { FiInstagram } from "react-icons/fi";
 import { Container } from "@/components/Container";
 import { EventCountdown } from "@/components/EventCountdown";
 import { EventGallery } from "@/components/EventGallery";
+import { OurEvents } from "@/components/OurEvents";
 import { ProjectStrip } from "@/components/ProjectStrip";
 import { SponsorsSection } from "@/components/SponsorsSection";
 import { EVENT_LOCATION_URL } from "@/lib/event";
 import { useLanguage } from "@/lib/language-context";
 import { t } from "@/lib/translations";
-import { getCloudinaryVideoUrl } from "@/lib/cloudinary-video";
+
+// Telefon dobija uspravan video, a računar široki: isti snimak u tri uspravna kadra.
+// Za novi video dodati fajl pod novim imenom, da pregledači ne prikažu stari iz keša.
+const HERO_VIDEO = "/video/skup-2026.mp4";
+const HERO_POSTER = "/video/skup-2026.jpg";
+const HERO_VIDEO_WIDE = "/video/skup-2026-siroki.mp4";
+const HERO_POSTER_WIDE = "/video/skup-2026-siroki.jpg";
 
 export function HomePageClient() {
   const { language } = useLanguage();
 
-  // Hero video – Cloudinary ili lokalni /frontpage_video.mp4
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
-  const VIDEO_CACHE_BUST = "4";
-  const videoUrl = React.useMemo(() => {
-    const baseUrl = getCloudinaryVideoUrl("frontpage_video", {
-      width: 1920,
-      quality: "auto",
-      format: "mp4",
-    });
-    const v =
-      (typeof process.env.NEXT_PUBLIC_VIDEO_VERSION === "string" &&
-        process.env.NEXT_PUBLIC_VIDEO_VERSION.trim()) ||
-      VIDEO_CACHE_BUST ||
-      new Date().toISOString().split("T")[0];
-    return `${baseUrl}?v=${v}`;
-  }, []);
 
   React.useEffect(() => {
     const video = videoRef.current;
@@ -51,7 +43,7 @@ export function HomePageClient() {
     }
     video.addEventListener("canplay", tryPlay, { once: true });
     return () => video.removeEventListener("canplay", tryPlay);
-  }, [videoUrl]);
+  }, []);
 
   // Stats
   const stats = [
@@ -62,16 +54,22 @@ export function HomePageClient() {
   return (
     <>
       <main className="pb-24 md:pb-0">
-      <section className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden pb-32 pt-24 md:pb-16">
+      <section className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-black pb-32 pt-24 md:pb-16">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 z-0"
         >
+          <Image src={HERO_POSTER} alt="" fill sizes="100vw" className="object-cover lg:hidden" />
+          <Image
+            src={HERO_POSTER_WIDE}
+            alt=""
+            fill
+            sizes="100vw"
+            className="hidden object-cover lg:block"
+          />
           <video
-            key={videoUrl}
             ref={videoRef}
-            className="hero-video relative h-full w-full object-cover scale-[1.02] saturate-110 contrast-110 brightness-95"
-            src={videoUrl}
+            className="hero-video absolute inset-0 h-full w-full object-cover"
             autoPlay
             muted
             loop
@@ -81,9 +79,12 @@ export function HomePageClient() {
             disablePictureInPicture
             disableRemotePlayback
             preload="auto"
-          />
-          <div className="absolute inset-0 bg-black/30" />
-          <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/60 to-transparent" />
+          >
+            <source src={HERO_VIDEO} type="video/mp4" media="(max-width: 1023px)" />
+            <source src={HERO_VIDEO_WIDE} type="video/mp4" />
+          </video>
+          <div className="absolute inset-0 bg-black/25" />
+          <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/70 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
         </div>
 
@@ -203,6 +204,8 @@ export function HomePageClient() {
           </div>
         </Container>
       </section>
+
+      <OurEvents />
 
       <SponsorsSection />
     </main>

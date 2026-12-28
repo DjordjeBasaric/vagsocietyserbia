@@ -35,7 +35,7 @@ export function MayEventPageClient() {
     <main>
       <section className="relative isolate flex min-h-[80svh] flex-col justify-end overflow-hidden bg-black pb-10 pt-28 text-white md:pb-14">
         <Image
-          src="/gallery/9.jpg"
+          src="/prijava-2027.jpg"
           alt=""
           fill
           priority
@@ -76,12 +76,12 @@ export function MayEventPageClient() {
                 {t("event.form.subtitle", language)}
               </p>
               <Image
-                src="/prijava_slika.jpg"
-                alt="VAG Society Event"
-                width={800}
-                height={520}
-                sizes="420px"
-                className="mt-8 hidden aspect-[4/3] w-full rounded-3xl bg-black object-contain lg:block"
+                src="/plakat-2027.jpg"
+                alt={`VAG Society Event, ${t("home.nextEventDate", language)}, Kovilovo Resort`}
+                width={900}
+                height={1600}
+                sizes="280px"
+                className="mt-8 hidden h-auto w-70 rounded-2xl lg:block"
               />
             </div>
             <RegistrationForm />

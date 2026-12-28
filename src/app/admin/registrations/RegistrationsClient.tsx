@@ -185,7 +185,7 @@ export function RegistrationsClient({
               <FiSearch aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-500" />
               <input
                 type="search"
-                aria-label="Pretraži prijave po imenu, emailu, automobilu, mestu ili opisu"
+                aria-label="Pretraži prijave po imenu, emailu, telefonu, automobilu, mestu ili opisu"
                 placeholder="Pretraži prijave"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -365,6 +365,14 @@ function RegistrationDetail({
               <a href={`mailto:${item.email}`} className="break-all underline decoration-neutral-400 underline-offset-4 hover:decoration-black">
                 {item.email}
               </a>
+              {item.phone ? (
+                <>
+                  ,{" "}
+                  <a href={`tel:${item.phone.replace(/[^\d+]/g, "")}`} className="whitespace-nowrap underline decoration-neutral-400 underline-offset-4 hover:decoration-black">
+                    {item.phone}
+                  </a>
+                </>
+              ) : null}
             </p>
           </div>
           <span className={`rounded-full px-3 py-1 text-sm font-medium ${badge.className}`}>{badge.label}</span>

@@ -303,7 +303,7 @@ export function RegistrationsClient({
               {selected.name}, {selected.carModel}
             </p>
             <p className="mt-2 text-neutral-700">
-              {pendingDecision === "APPROVED" ? "Mejl sa potvrdom" : "Mejl o odbijanju"} odmah se
+              {pendingDecision === "APPROVED" ? "Mejl sa potvrdom i cenovnikom smeštaja" : "Mejl o odbijanju"} odmah se
               šalje na <span className="break-all font-medium text-neutral-900">{selected.email}</span>.
               {selected.status !== "PENDING" ? " Učesnik je već dobio mejl o prethodnoj odluci." : ""}
             </p>

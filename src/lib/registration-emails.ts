@@ -4,7 +4,7 @@ export type EmailLanguage = "sr" | "en";
 type EmailContent = { subject: string; text: string; html: string };
 
 const SITE_URL = "https://www.vagsocietyserbia.com";
-const RESORT_EMAILS = ["info@kovilovoresort.rs", "pero.radovanac@kovilovoresort.rs"];
+const RESORT_EMAILS = ["info@kovilovoresort.rs"];
 
 // Podaci o skupu koji se pojavljuju u mejlovima
 const EVENT = {
@@ -13,7 +13,7 @@ const EVENT = {
     date: "22. i 23. maj 2027.",
     location: "Kovilovo Resort, Beograd",
     arrival: "Subota, 22. maj, 09:00–12:00",
-    ticket: "3.000 dinara",
+    ticket: "3.000 dinara (oko 25 €)",
     program: ["Subota, 12:00–21:00", "Nedelja, 09:00–13:00"],
   },
   en: {
@@ -21,7 +21,7 @@ const EVENT = {
     date: "May 22 and 23, 2027",
     location: "Kovilovo Resort, Belgrade",
     arrival: "Saturday, May 22, 09:00–12:00",
-    ticket: "3,000 RSD",
+    ticket: "3,000 RSD (about €25)",
     program: ["Saturday, 12:00–21:00", "Sunday, 09:00–13:00"],
   },
 };
@@ -193,7 +193,7 @@ Arrival and registration: ${event.arrival}
 Event: ${event.program.join("; ")}
 Ticket price: ${event.ticket}
 
-Accommodation at the venue: ${RESORT_EMAILS.join(", ")}.
+Accommodation at the venue: ${RESORT_EMAILS.join(", ")}. The price list is attached.
 
 See you at the event!`,
       html: layout(language, {
@@ -221,7 +221,7 @@ See you at the event!`,
           ]) +
           heading("Accommodation") +
           paragraph(
-            "If you need accommodation, you can book at the resort located at the event venue itself."
+            "If you need accommodation, you can book at the resort located at the event venue itself. The price list is attached to this email."
           ) +
           paragraph(`For reservations, please contact:<br>${resortLinks}`),
       }),
@@ -238,7 +238,7 @@ Dolazak i prijava učesnika: ${event.arrival}
 Trajanje događaja: ${event.program.join("; ")}
 Cena ulaznice: ${event.ticket}
 
-Smeštaj na lokaciji skupa: ${RESORT_EMAILS.join(", ")}.
+Smeštaj na lokaciji skupa: ${RESORT_EMAILS.join(", ")}. Cenovnik je u prilogu.
 
 Vidimo se na skupu!`,
     html: layout(language, {
@@ -266,7 +266,7 @@ Vidimo se na skupu!`,
         ]) +
         heading("Smeštaj") +
         paragraph(
-          "Ako vam je potreban smeštaj, možete rezervisati resort koji se nalazi na samoj lokaciji skupa."
+          "Ako vam je potreban smeštaj, možete rezervisati resort koji se nalazi na samoj lokaciji skupa. Cenovnik je priložen ovom emailu."
         ) +
         paragraph(`Za rezervacije kontaktirajte:<br>${resortLinks}`),
     }),

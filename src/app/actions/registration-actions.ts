@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { readFileSync } from "fs";
+import { join } from "path";
 import { prisma } from "@/lib/db";
 import { eventRegistrationSchema } from "@/lib/validators";
 import { storeEventImages } from "@/lib/file-storage";
@@ -223,6 +225,16 @@ export async function submitEventRegistration(
 export type Decision = "APPROVED" | "DECLINED";
 export type DecisionResult = { ok: boolean; emailSent: boolean; message: string };
 
+function loadPriceListAttachment() {
+  try {
+    const content = readFileSync(join(process.cwd(), "public", "cenovnik_resort.jpg"));
+    return [{ filename: "cenovnik_resort.jpg", content }];
+  } catch (error) {
+    console.warn("[Registration] Failed to load price list attachment:", error);
+    return undefined;
+  }
+}
+
 /** Menja status prijave i učesniku šalje mejl o odluci. */
 export async function decideRegistration(
   id: string,
@@ -274,6 +286,7 @@ export async function decideRegistration(
     emailSent = await sendEmail({
       to: registration.email,
       ...email,
+      attachments: decision === "APPROVED" ? loadPriceListAttachment() : undefined,
     });
   } catch (error) {
     console.error("[Registration] Failed to send decision email:", error);
